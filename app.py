@@ -70,23 +70,16 @@ def predict():
 
         pred_class = int(model.predict(data)[0])
         proba = model.predict_proba(data)[0]
-        attrition_probability = float(proba[1]) * 100 
-
-        margin_of_error = 12  # +/- percentage points around the predicted probability
-        lower_bound = max(0.0, attrition_probability - margin_of_error)
-        upper_bound = min(100.0, attrition_probability + margin_of_error)
+        attrition_probability = float(proba[1]) * 100
 
         label = "Likely to Leave" if pred_class == 1 else "Likely to Stay"
-        prediction_text = f"{label} — Attrition Risk: {attrition_probability:.1f}% (\u00b1{margin_of_error}%)"
+        prediction_text = f"{label} — Attrition Risk: {attrition_probability:.1f}%"
 
         result = {
             "success": True,
             "prediction": pred_class,
             "prediction_label": label,
             "attrition_probability": round(attrition_probability, 2),
-            "margin_of_error": margin_of_error,
-            "lower_bound": round(lower_bound, 2),
-            "upper_bound": round(upper_bound, 2),
             "prediction_text": prediction_text,
         }
 

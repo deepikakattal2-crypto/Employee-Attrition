@@ -26,32 +26,18 @@ themeToggle.addEventListener('click', () => {
 });
 
 // ── Gauge animation (0–100% attrition risk) ─────────────────
-function animateGauge(percent, lowerPercent, upperPercent) {
+function animateGauge(percent) {
     const needle = document.getElementById('gaugeNeedle');
     const gaugeArc = document.getElementById('gaugeArc');
-    const gaugeRange = document.getElementById('gaugeRange');
     const ARC_LEN = 377;
     const ARC_START = -90;
     const ARC_SWEEP = 180;
     const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
     const pct = clamp(percent / 100, 0, 1);
-    const pctLo = clamp(lowerPercent / 100, 0, 1);
-    const pctHi = clamp(upperPercent / 100, 0, 1);
     const needleAngle = ARC_START + pct * ARC_SWEEP;
     const dashOffset = ARC_LEN - pct * ARC_LEN;
     needle.style.transform = `rotate(${needleAngle}deg)`;
     gaugeArc.style.strokeDashoffset = dashOffset;
-
-    if (gaugeRange) {
-        const CX = 150, CY = 155, R = 120;
-        const ptOnArc = p => {
-            const ang = (ARC_START + p * ARC_SWEEP) * (Math.PI / 180);
-            return { x: CX + R * Math.cos(ang), y: CY + R * Math.sin(ang) };
-        };
-        const lo = ptOnArc(pctLo), hi = ptOnArc(pctHi);
-        const largeArc = (pctHi - pctLo) * ARC_SWEEP > 180 ? 1 : 0;
-        gaugeRange.setAttribute('d', `M ${lo.x} ${lo.y} A ${R} ${R} 0 ${largeArc} 1 ${hi.x} ${hi.y}`);
-    }
 }
 
 function animateCounter(el, target, duration = 1200) {
@@ -83,10 +69,10 @@ function showSuccess(data) {
     const labelEl = document.getElementById('predictionLabel');
     const rangeEl = document.getElementById('rangeValues');
     animateCounter(readingEl, data.attrition_probability);
-    animateGauge(data.attrition_probability, data.lower_bound, data.upper_bound);
+    animateGauge(data.attrition_probability);
     labelEl.textContent = data.prediction_text;
     if (rangeEl) {
-        rangeEl.textContent = `Likely range: ${data.lower_bound.toFixed(1)}% – ${data.upper_bound.toFixed(1)}%`;
+        rangeEl.textContent = '';
     }
 
     resultSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
